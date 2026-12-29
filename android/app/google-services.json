@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "318817506809",
+    "project_id": "fr7-adm-control",
+    "storage_bucket": "fr7-adm-control.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:318817506809:android:a38044ceddb780a1921928",
+        "android_client_info": {
+          "package_name": "br.com.vsscap.fr7adm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdt4RlXM1vAna0UFh6GBEFPh_UOblI55Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

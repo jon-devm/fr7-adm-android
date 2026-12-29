@@ -9,7 +9,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Número da build vem do GitHub Actions; a versão acompanha o app.
         versionCode = ((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer) + 100
-        versionName = System.getenv("APP_VERSION") ?: "3.0.0"
+        versionName = System.getenv("APP_VERSION") ?: "3.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -44,6 +44,14 @@ repositories {
     }
 }
 
+// Firebase (push, Analytics, Crashlytics, Performance) só entra quando
+// android/app/google-services.json existe — ele vai commitado (é
+// identificador público do app); no CI o segredo opcional
+// GOOGLE_SERVICES_JSON, se existir, sobrescreve (ver o workflow). Sem o
+// arquivo, o APK continua compilando e funcionando sem Firebase,
+// em vez de quebrar na abertura por falta de configuração.
+def hasGoogleServices = file('google-services.json').exists()
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
@@ -54,15 +62,22 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
+    if (hasGoogleServices) {
+        // BoM fixa versões compatíveis entre si (conferido em 2026-12-29).
+        implementation platform('com.google.firebase:firebase-bom:35.3.0')
+        implementation 'com.google.firebase:firebase-analytics'
+        implementation 'com.google.firebase:firebase-crashlytics'
+        implementation 'com.google.firebase:firebase-perf'
+        implementation 'com.google.firebase:firebase-messaging'
+    }
 }
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+if (hasGoogleServices) {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+    apply plugin: 'com.google.firebase.firebase-perf'
+} else {
+    logger.info("google-services.json not found, Firebase plugins not applied. Push/Analytics/Crashlytics/Performance won't work")
 }

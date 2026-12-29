@@ -1,6 +1,6 @@
 {
   "name": "fr7-adm-android",
-  "version": "3.0.2",
+  "version": "3.1.0",
   "private": true,
   "description": "FR7 ADM Control — app Android (APK) do sistema de portaria",
   "scripts": {
